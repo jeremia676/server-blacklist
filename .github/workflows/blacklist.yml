@@ -1,0 +1,56 @@
+name: Blacklist
+
+on:
+  pull_request_target:
+    paths:
+      - blacklist.json
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: blacklist-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Base auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Head auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Prüfen
+        id: check
+        run: node base/.github/validate.mjs head/blacklist.json base/blacklist.json
+
+      - name: Ergänzungen automatisch übernehmen
+        if: steps.check.outputs.additions_only == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
+            --squash --delete-branch=false
+
+      - name: Kommentar für den Owner
+        if: steps.check.outputs.additions_only != 'true' && github.event.pull_request.head.repo.full_name != github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
+            --body "Enthält Löschungen oder Änderungen an bestehenden Einträgen (${{ steps.check.outputs.removed }}). Bleibt zur Bestätigung offen."

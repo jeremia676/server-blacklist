@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "updated": "2026-12-08",
+  "servers": [
+    {
+      "address": "play.example.net",
+      "added": "2026-12-08",
+      "note": "Beispiel-Eintrag, kann entfernt werden"
+    },
+    {
+      "address": "smp.example.org:25566",
+      "added": "2026-12-08",
+      "note": "Beispiel mit eigenem Port"
+    }
+  ]
+}

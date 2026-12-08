@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server-Blacklist · Cheats immer aus</title>
+<meta name="description" content="Öffentliche Liste von Servern, auf denen der Client Cheats immer deaktiviert.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚫</text></svg>">
+<style>
+  :root {
+    --bg: #0b0b0f;
+    --panel: #14141b;
+    --panel-2: #1a1a23;
+    --line: #262633;
+    --fg: #ececf1;
+    --muted: #8a8a99;
+    --accent: #9b6bff;
+    --accent-dim: #2a1f45;
+    --warn: #f0b429;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 50% -200px, #1a1230 0%, var(--bg) 60%);
+    color: var(--fg);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 20px 64px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 11px; flex: 0 0 auto;
+    background: linear-gradient(140deg, var(--accent), #4b2ea8);
+    display: grid; place-items: center; font-size: 20px;
+    box-shadow: 0 8px 24px -8px var(--accent);
+  }
+  h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+  .badge {
+    font-size: 12px; color: var(--accent); background: var(--accent-dim);
+    border: 1px solid #3a2a66; border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+  }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 26px 0 22px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 15px; }
+  .stat b { display: block; font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .search {
+    flex: 1 1 240px; display: flex; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px;
+  }
+  .search:focus-within { border-color: #4a3a80; box-shadow: 0 0 0 3px #2a1f4540; }
+  .search input {
+    flex: 1; background: none; border: 0; outline: 0; color: var(--fg);
+    font: inherit; padding: 11px 0;
+  }
+  .search svg { flex: 0 0 auto; opacity: .5; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    background: var(--accent); color: #fff; font-weight: 600; font-size: 14px;
+    border-radius: 10px; padding: 11px 15px; border: 0; cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .list { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .row {
+    display: grid; grid-template-columns: 1fr auto; gap: 6px 14px;
+    padding: 13px 15px; border-bottom: 1px solid var(--line); align-items: center;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row:hover { background: var(--panel-2); }
+  .addr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; word-break: break-all; }
+  .addr .dot { color: #4ade80; margin-right: 7px; font-size: 11px; }
+  .meta { grid-column: 1 / 2; color: var(--muted); font-size: 12.5px; }
+  .copy {
+    grid-row: 1 / 3; grid-column: 2 / 3; background: none; border: 1px solid var(--line);
+    color: var(--muted); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .copy:hover { color: var(--fg); border-color: #3a3a4d; }
+  .empty { padding: 28px 15px; text-align: center; color: var(--muted); font-size: 14px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 26px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 15px; }
+  .step b { display: block; font-size: 13px; margin-bottom: 4px; }
+  .step p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .step .n {
+    display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px;
+    background: var(--accent-dim); color: var(--accent); font-size: 11px; font-weight: 700; margin-bottom: 8px;
+  }
+  footer { margin-top: 28px; display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--accent); }
+  .note {
+    margin-top: 14px; font-size: 12.5px; color: var(--muted);
+    border-left: 2px solid var(--warn); padding-left: 12px;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    background: #1d1d27; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px;
+  }
+  @media (max-width: 620px) {
+    .wrap { padding: 32px 14px 48px; }
+    .stats, .steps { grid-template-columns: 1fr; }
+    .stat b { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">🚫</div>
+      <div>
+        <h1>Server-Blacklist</h1>
+        <p class="sub">Auf diesen Servern sind Cheats immer aus – still, ohne Hinweis.</p>
+      </div>
+    </div>
+    <span class="badge">Live aus <code>blacklist.json</code></span>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="count">–</b><span>Server gelistet</span></div>
+    <div class="stat"><b id="updated">–</b><span>Zuletzt geändert</span></div>
+    <div class="stat"><b>still</b><span>Kein Hinweis im Chat</span></div>
+  </div>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Server suchen …" autocomplete="off" spellcheck="false">
+    </label>
+    <a class="btn" id="add" href="#" target="_blank" rel="noopener">Server hinzufügen</a>
+  </div>
+
+  <div class="list" id="list">
+    <div class="empty">Lade Liste …</div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <span class="n">1</span>
+      <b>Client fragt an</b>
+      <p>Beim Start und stündlich: <code>blacklist.json</code> wird geladen und lokal zwischengespeichert.</p>
+    </div>
+    <div class="step">
+      <span class="n">2</span>
+      <b>Server wird geprüft</b>
+      <p>Die Adresse, mit der du verbindest, wird gegen die Liste abgeglichen – inklusive Port.</p>
+    </div>
+    <div class="step">
+      <span class="n">3</span>
+      <b>Cheats aus</b>
+      <p>Treffer: alle Cheat-Module werden abgeschaltet und versteckt. Kein Chat-Hinweis, keine Freischaltung.</p>
+    </div>
+  </div>
+
+  <p class="note">
+    Jeder kann Server hinzufügen – ein Pull Request, der nur ergänzt, wird automatisch übernommen.
+    Löschen kann nur der Owner, deshalb bleiben Löschvorschläge offen, bis er sie bestätigt.
+  </p>
+
+  <footer>
+    <a id="raw" href="blacklist.json" target="_blank" rel="noopener">blacklist.json</a>
+    <a id="repo" href="#" target="_blank" rel="noopener">Repository</a>
+    <a id="issues" href="#" target="_blank" rel="noopener">Problem melden</a>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  const REPO = "jeremia676/server-blacklist";
+  document.getElementById("add").href = `https://github.com/${REPO}/edit/main/blacklist.json`;
+  document.getElementById("repo").href = `https://github.com/${REPO}`;
+  document.getElementById("issues").href = `https://github.com/${REPO}/issues/new`;
+
+  const list = document.getElementById("list");
+  const q = document.getElementById("q");
+  let servers = [];
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function render() {
+    const term = q.value.trim().toLowerCase();
+    const rows = servers
+      .filter(s => !term || s.address.toLowerCase().includes(term) || (s.note || "").toLowerCase().includes(term))
+      .sort((a, b) => a.address.localeCompare(b.address));
+
+    if (!rows.length) {
+      list.innerHTML = `<div class="empty">${servers.length ? "Kein Treffer." : "Noch keine Server gelistet."}</div>`;
+      return;
+    }
+
+    list.innerHTML = rows.map(s => `
+      <div class="row">
+        <div class="addr"><span class="dot">●</span>${esc(s.address)}</div>
+        <button class="copy" data-addr="${esc(s.address)}">kopieren</button>
+        <div class="meta">${esc(s.note || "keine Notiz")}${s.added ? ` · seit ${esc(s.added)}` : ""}</div>
+      </div>`).join("");
+  }
+
+  list.addEventListener("click", (e) => {
+    const btn = e.target.closest(".copy");
+    if (!btn) return;
+    navigator.clipboard.writeText(btn.dataset.addr).then(() => {
+      const t = btn.textContent;
+      btn.textContent = "kopiert";
+      setTimeout(() => { btn.textContent = t; }, 1200);
+    });
+  });
+
+  q.addEventListener("input", render);
+
+  fetch("blacklist.json", { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then(data => {
+      servers = (data.servers || []).filter(s => s && typeof s.address === "string");
+      document.getElementById("count").textContent = String(servers.length);
+      document.getElementById("updated").textContent = data.updated || "–";
+      render();
+    })
+    .catch(err => {
+      list.innerHTML = `<div class="empty">Liste konnte nicht geladen werden (${esc(err.message)}).</div>`;
+    });
+})();
+</script>
+</body>
+</html>
