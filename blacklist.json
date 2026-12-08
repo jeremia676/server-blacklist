@@ -11,6 +11,11 @@
       "address": "smp.example.org:25566",
       "added": "2026-12-08",
       "note": "Beispiel mit eigenem Port"
+    },
+    {
+      "address": "sulfurwall.aternos.me:23934",
+      "added": "2026-12-08",
+      "note": "Test-Eintrag"
     }
   ]
 }
