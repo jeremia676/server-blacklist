@@ -4,7 +4,8 @@
 Chat-Hinweis und ohne Freischaltung. Der Client lädt diese Datei, vergleicht die Serveradresse und schaltet
 bei einem Treffer alle Cheat-Module ab.
 
-- **Seite:** <https://jeremia676.github.io/server-blacklist/>
+- **Seite:** <https://jeremia676.github.io/server-blacklist/> – mit Adress-Prüfer, der dieselbe
+  Normalisierung wie der Client verwendet.
 - **Rohdaten:** [`blacklist.json`](blacklist.json)
 
 ## Verhalten im Client
@@ -12,8 +13,10 @@ bei einem Treffer alle Cheat-Module ab.
 1. Beim Start und danach stündlich wird `blacklist.json` geladen und im Client-Ordner
    (`server-blacklist.json`) zwischengespeichert. Ist GitHub nicht erreichbar, gilt der Cache.
 2. Beim Verbinden wird die Adresse normalisiert (`host:port`, Standardport fällt weg) und verglichen.
-3. Treffer: alle Cheat-Module werden sofort deaktiviert und im ClickGUI ausgeblendet — es erscheint
+3. Treffer: alle Cheat-Module werden sofort deaktiviert und im ClickGUI ausgeblendet – es erscheint
    **keine Meldung**, und das Freischalt-Wort im Chat wird ignoriert. Das gilt, bis du den Server verlässt.
+4. Beim Verlassen oder Kick bleiben Cheats deaktiviert; sie schalten sich nicht wieder von selbst ein.
+   Die Adresse wird aus der aktiven Verbindung gelesen, damit ein alter Eintrag nicht hängen bleibt.
 
 ## Einträge
 
