@@ -110,6 +110,10 @@
   .result { margin-top: 11px; font-size: 13px; color: var(--muted); min-height: 19px; }
   .result.listed { color: #fca5a5; }
   .result.clear { color: #86efac; }
+  .clock {
+    margin: 10px 0 0; color: var(--muted); font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
     background: #1d1d27; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px;
@@ -135,9 +139,11 @@
     <span class="badge">Live aus <code>blacklist.json</code></span>
   </header>
 
+  <p class="clock" id="clock">Zeit wird geladen …</p>
+
   <div class="stats">
     <div class="stat"><b id="count">–</b><span>Server gelistet</span></div>
-    <div class="stat"><b id="updated">–</b><span>Zuletzt geändert</span></div>
+    <div class="stat"><b id="updated">–</b><span>Zuletzt geändert <span id="age"></span></span></div>
     <div class="stat"><b>still</b><span>Kein Hinweis im Chat</span></div>
   </div>
 
@@ -276,12 +282,36 @@
   document.getElementById("checkBtn").addEventListener("click", check);
   checkAddr.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
 
+  // Small live time query: local time, UTC and how old the list is.
+  const clock = document.getElementById("clock");
+  const two = (n) => String(n).padStart(2, "0");
+  const fmt = (d) => `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+  const fmtUtc = (d) => `${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`;
+
+  function tick() {
+    const now = new Date();
+    clock.textContent = `Ortszeit ${fmt(now)} · UTC ${fmtUtc(now)} · ${now.toLocaleDateString("de-DE")}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  function age(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return "";
+    const days = Math.floor((Date.now() - new Date(`${value}T00:00:00Z`).getTime()) / 86400000);
+    if (!Number.isFinite(days)) return "";
+    if (days < 0) return "· in der Zukunft";
+    if (days === 0) return "· heute";
+    if (days === 1) return "· gestern";
+    return `· vor ${days} Tagen`;
+  }
+
   fetch("blacklist.json", { cache: "no-store" })
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(data => {
       servers = (data.servers || []).filter(s => s && typeof s.address === "string");
       document.getElementById("count").textContent = String(servers.length);
       document.getElementById("updated").textContent = data.updated || "–";
+      document.getElementById("age").textContent = age(data.updated);
       render();
     })
     .catch(err => {
