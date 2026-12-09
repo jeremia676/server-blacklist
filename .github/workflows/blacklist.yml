@@ -1,7 +1,7 @@
 name: Blacklist
 
 on:
-  pull_request_target:
+  pull_request:
     paths:
       - blacklist.json
 
@@ -17,25 +17,18 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Base auschecken
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
-
-      - name: Head auschecken
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: head
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
 
+      - name: Bisherige Liste holen
+        run: git show origin/${{ github.event.pull_request.base.ref }}:blacklist.json > base.json
+
       - name: Prüfen
         id: check
-        run: node base/.github/validate.mjs head/blacklist.json base/blacklist.json
+        run: node .github/validate.mjs blacklist.json base.json
 
       - name: Ergänzungen automatisch übernehmen
         if: steps.check.outputs.additions_only == 'true'
@@ -47,7 +40,7 @@ jobs:
             --squash --delete-branch=false
 
       - name: Kommentar für den Owner
-        if: steps.check.outputs.additions_only != 'true' && github.event.pull_request.head.repo.full_name != github.repository
+        if: steps.check.outputs.additions_only != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

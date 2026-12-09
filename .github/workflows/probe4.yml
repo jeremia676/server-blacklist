@@ -1,7 +1,0 @@
-name: Probe4
-on: pull_request_target
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "prt ok"

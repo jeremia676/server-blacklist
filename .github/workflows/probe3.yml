@@ -1,7 +1,0 @@
-name: Probe3
-on: pull_request
-jobs:
-  b:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "pr ok"
