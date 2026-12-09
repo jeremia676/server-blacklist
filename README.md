@@ -59,3 +59,6 @@ Löschen darf nur der Owner. Ein PR, der einen bestehenden Eintrag entfernt oder
 Server, die Mods per Schild- oder Amboss-Abfrage scannen, sind auf Dauer nicht verlässlich zu verstecken.
 Statt dort gegen die Erkennung zu arbeiten, schaltet der Client die Cheats einfach ab — dieselbe Wirkung,
 ohne Wettrüsten und ohne Überraschung für die anderen Spieler.
+
+## Hinweis
+Änderungen an `blacklist.json` sind nach ein bis fünf Minuten aktiv (GitHub-CDN); der Client lädt die Liste beim Start und danach stündlich neu.
