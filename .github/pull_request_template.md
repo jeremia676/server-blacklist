@@ -1,12 +1,12 @@
 ## Welche Server kommen dazu?
 
-<!-- z. B. play.example.net (ein Server pro Zeile, Port nur wenn nicht 25565) -->
+<!-- z. B. donutsmp.net (ein Server pro Zeile, nur die Domain – Port ist egal) -->
 
 - 
 
 ## Geprüft
 
-- [ ] Adresse klein geschrieben, keine Wildcards, kein Standardport `25565`
+- [ ] nur die Domain, klein geschrieben, ohne Port (`donutsmp.net`, nicht `play.donutsmp.net:25565`)
 - [ ] kein Duplikat in `blacklist.json`
 - [ ] Eintrag nur ergänzt, nichts Bestehendes geändert
 

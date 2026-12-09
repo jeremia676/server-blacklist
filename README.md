@@ -12,7 +12,8 @@ bei einem Treffer alle Cheat-Module ab.
 
 1. Beim Start und danach stündlich wird `blacklist.json` geladen und im Client-Ordner
    (`server-blacklist.json`) zwischengespeichert. Ist GitHub nicht erreichbar, gilt der Cache.
-2. Beim Verbinden wird die Adresse normalisiert (`host:port`, Standardport fällt weg) und verglichen.
+2. Beim Verbinden wird nur die Domain verglichen: Port und Protokoll sind egal, ein Eintrag gilt auch für
+   alle Subdomains (`donutsmp.net` deckt `play.donutsmp.net` mit ab).
 3. Treffer: alle Cheat-Module werden sofort deaktiviert und im ClickGUI ausgeblendet – es erscheint
    **keine Meldung**, und das Freischalt-Wort im Chat wird ignoriert. Das gilt, bis du den Server verlässt.
 4. Beim Verlassen oder Kick bleiben Cheats deaktiviert; sie schalten sich nicht wieder von selbst ein.
@@ -25,16 +26,17 @@ bei einem Treffer alle Cheat-Module ab.
   "version": 1,
   "updated": "2026-12-08",
   "servers": [
-    { "address": "play.example.net", "added": "2026-12-08", "note": "optional" },
-    { "address": "smp.example.org:25566", "added": "2026-12-08" }
+    { "address": "donutsmp.net", "added": "2026-12-08", "note": "optional" },
+    { "address": "example.org", "added": "2026-12-08" }
   ]
 }
 ```
 
 Regeln, die die Prüfung erzwingt:
 
-- `address` klein geschrieben, `host` oder `host:port`, keine Wildcards, kein `minecraft://`
-- Standardport `25565` wird weggelassen
+- `address` ist die **Domain**, klein geschrieben, ohne Port und ohne `minecraft://` – z. B. `donutsmp.net`
+- ein Eintrag gilt für die Domain **und alle Subdomains**, `play.donutsmp.net` extra einzutragen ist unnötig
+- wird doch ein Port mitgeschickt (`play.example.net:25566`), ignoriert der Client ihn; die Prüfung merkt es an
 - keine doppelten Adressen
 - `note` optional, maximal 200 Zeichen
 - `added` optional, `JJJJ-MM-TT`

@@ -49,17 +49,35 @@ function normalize(list, path) {
     if (typeof address !== "string") fail(`${where}.address muss ein String sein.`);
     if (address !== address.toLowerCase()) fail(`${where}.address muss klein geschrieben sein: "${address}".`);
     if (!ADDRESS.test(address)) fail(`${where}.address ist keine gültige Adresse: "${address}".`);
-    if (address.endsWith(":25565")) fail(`${where}.address: Standard-Port 25565 weglassen.`);
-    if (seen.has(address)) fail(`${where}: "${address}" steht schon in servers[${seen.get(address)}].`);
+    if (/\.$/.test(address)) fail(`${where}.address: Punkt am Ende weglassen.`);
+
+    const host = hostOf(address);
+    if (host !== address) console.log(`  · Port wird ignoriert, die Liste gilt für die ganze Domain: "${address}" → "${host}"`);
+
+    if (seen.has(host)) fail(`${where}: "${host}" steht schon in servers[${seen.get(host)}].`);
     if (entry.note !== undefined && (typeof entry.note !== "string" || entry.note.length > 200))
       fail(`${where}.note: String, maximal 200 Zeichen.`);
     if (entry.added !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(entry.added)))
       fail(`${where}.added: Datum als JJJJ-MM-TT.`);
 
-    seen.set(address, i);
+    seen.set(host, i);
   }
 
-  return list.servers.map((s) => JSON.stringify({ address: s.address, note: s.note ?? null }));
+  // A domain already covers all of its subdomains, so a second entry for one is dead weight.
+  for (const [host, i] of seen) {
+    for (const [other, j] of seen) {
+      if (i === j) continue;
+      if (host.endsWith(`.${other}`))
+        console.log(`  · servers[${i}] "${host}" ist schon von servers[${j}] "${other}" abgedeckt.`);
+    }
+  }
+
+  return list.servers.map((s) => JSON.stringify({ address: hostOf(s.address), note: s.note ?? null }));
+}
+
+function hostOf(address) {
+  const [host] = address.split(":");
+  return host.replace(/\.$/, "");
 }
 
 const headPath = process.argv[2] ?? "blacklist.json";

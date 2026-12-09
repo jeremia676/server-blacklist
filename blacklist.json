@@ -3,14 +3,9 @@
   "updated": "2026-12-09",
   "servers": [
     {
-      "address": "play.donutsmp.net",
-      "added": "2026-12-09",
-      "note": "DonutSMP – prüft den Client beim Verbinden"
-    },
-    {
       "address": "donutsmp.net",
       "added": "2026-12-09",
-      "note": "DonutSMP, zweite Schreibweise"
+      "note": "DonutSMP – prüft den Client beim Verbinden"
     },
     {
       "address": "mcpvp.com",

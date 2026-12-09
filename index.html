@@ -160,9 +160,9 @@
   </div>
 
   <div class="check">
-    <span class="hint">Adresse prüfen – genau wie im Client, inklusive Standardport und Protokoll.</span>
+    <span class="hint">Adresse prüfen – nur die Domain, Port und Protokoll sind egal.</span>
     <div class="line">
-      <input id="checkAddr" type="text" placeholder="z. B. play.example.net:25565" autocomplete="off" spellcheck="false">
+      <input id="checkAddr" type="text" placeholder="z. B. play.donutsmp.net" autocomplete="off" spellcheck="false">
       <button class="btn" id="checkBtn" type="button">Prüfen</button>
     </div>
     <div class="result" id="result">Gib eine Serveradresse ein.</div>
@@ -177,7 +177,7 @@
     <div class="step">
       <span class="n">2</span>
       <b>Server wird geprüft</b>
-      <p>Die Adresse, mit der du verbindest, wird gegen die Liste abgeglichen – inklusive Port.</p>
+      <p>Die Domain, mit der du verbindest, wird gegen die Liste abgeglichen – der Port zählt nicht, Subdomains sind mit drin.</p>
     </div>
     <div class="step">
       <span class="n">3</span>
@@ -244,6 +244,7 @@
   q.addEventListener("input", render);
 
   // Same normalisation as the client, so the result matches what the mod will do.
+  // The list stores domains, a port is dropped on both sides.
   function normalize(value) {
     let v = String(value || "").trim().toLowerCase();
     const scheme = v.indexOf("://");
@@ -251,8 +252,17 @@
     const slash = v.indexOf("/");
     if (slash >= 0) v = v.slice(0, slash);
     if (v.endsWith(".")) v = v.slice(0, -1);
-    if (v.endsWith(":25565")) v = v.slice(0, -6);
+    const close = v.lastIndexOf("]");
+    const colon = v.lastIndexOf(":");
+    if (colon > close && colon < v.length - 1 && /^\d+$/.test(v.slice(colon + 1))) v = v.slice(0, colon);
+    if (v.startsWith("[") && v.endsWith("]")) v = v.slice(1, -1);
     return v;
+  }
+
+  // An entry covers its domain and every subdomain, exactly like in the client.
+  function covers(entry, host) {
+    const e = normalize(entry);
+    return e !== "" && (host === e || host.endsWith("." + e));
   }
 
   const checkAddr = document.getElementById("checkAddr");
@@ -268,7 +278,7 @@
       return;
     }
 
-    const listed = servers.some(s => normalize(s.address) === address);
+    const listed = servers.some(s => covers(s.address, address));
     if (listed) {
       result.className = "result listed";
       result.textContent = `🚫 ${address} ist gelistet – dort bleiben Cheats aus.`;
