@@ -19,6 +19,15 @@ bei einem Treffer alle Cheat-Module ab.
 4. Beim Verlassen oder Kick bleiben Cheats deaktiviert; sie schalten sich nicht wieder von selbst ein.
    Die Adresse wird aus der aktiven Verbindung gelesen, damit ein alter Eintrag nicht hängen bleibt.
 
+## Whitelist
+
+`whitelist.json` schützt Server: was dort steht, bleibt immer spielbar und darf deshalb nicht gleichzeitig auf der
+Blacklist stehen (die Prüfung bricht sonst ab). Ändern darf die Whitelist nur der Owner – ein Pull Request, der
+`whitelist.json` anfasst, wird nie automatisch gemerged, und im Client gewinnt die Whitelist, falls ein Server
+versehentlich auf beiden Listen landet.
+
+Der Client lädt beide Dateien (`blacklist-url` und `whitelist-url` in `Config > Server Blacklist`).
+
 ## Einträge
 
 ```json
@@ -43,6 +52,12 @@ Regeln, die die Prüfung erzwingt:
 
 ## Hinzufügen
 
+Über die [Website](https://jeremia676.github.io/server-blacklist/) – Formular ausfüllen, fertig, kein GitHub-Konto
+nötig. Jede IP darf **10 Server pro Tag** eintragen, doppelte Einträge kosten kein Kontingent. Der Eintrag landet
+sofort in `blacklist.json`.
+
+Alternativ weiterhin per Pull Request:
+
 1. [Datei bearbeiten](https://github.com/jeremia676/server-blacklist/edit/main/blacklist.json) — GitHub legt
    automatisch einen Fork und einen Pull Request an.
 2. Einen Eintrag in `servers` ergänzen, Format oben.
@@ -64,3 +79,18 @@ ohne Wettrüsten und ohne Überraschung für die anderen Spieler.
 
 ## Hinweis
 Änderungen an `blacklist.json` sind nach ein bis fünf Minuten aktiv (GitHub-CDN); der Client lädt die Liste beim Start und danach stündlich neu.
+
+## Backend (Direkteinträge)
+
+Das Formular auf der Seite redet mit einem Cloudflare Worker (`backend/`), der das Tageslimit pro IP in KV zählt und
+akzeptierte Domains per GitHub-API in `blacklist.json` schreibt. Deployen:
+
+```bash
+cd backend
+npx wrangler login      # einmalig, kostenloses Konto
+./deploy.sh             # legt KV an, setzt die Secrets und deployt
+```
+
+Danach die ausgegebene Worker-URL in `index.html` bei `const API = "…"` eintragen. Der Owner-Schlüssel, den
+`deploy.sh` ausgibt, wird im Owner-Bereich der Seite eingetragen – damit lassen sich Whitelist-Einträge hinzufügen
+und entfernen.
