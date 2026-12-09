@@ -8,6 +8,10 @@
       "note": "DonutSMP – prüft den Client beim Verbinden"
     },
     {
+      "address": "mc.logintest.example.net",
+      "added": "2026-12-09"
+    },
+    {
       "address": "mcpvp.com",
       "added": "2026-12-09",
       "note": "MCPVP – PvP-Netzwerk, prüft den Client"
