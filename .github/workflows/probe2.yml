@@ -1,7 +1,0 @@
-name: Probe2
-on: push
-jobs:
-  a:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "push ok"
