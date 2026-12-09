@@ -1,5 +1,11 @@
 {
   "version": 1,
   "updated": "2026-12-09",
-  "servers": []
+  "servers": [
+    {
+      "address": "localhost",
+      "added": "2026-12-09",
+      "note": "Test"
+    }
+  ]
 }
