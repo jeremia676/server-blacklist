@@ -11,11 +11,6 @@
       "address": "smp.example.org:25566",
       "added": "2026-12-08",
       "note": "Beispiel mit eigenem Port"
-    },
-    {
-      "address": "test.example.com",
-      "added": "2026-12-08",
-      "note": "PR-Test"
     }
   ]
 }
