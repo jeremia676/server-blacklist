@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - blacklist.json
+      - whitelist.json
 
 permissions:
   contents: write
@@ -23,18 +24,27 @@ jobs:
         with:
           node-version: 20
 
-      - name: Bisherige Liste holen
+      - name: Bisherige Listen holen
         run: |
           git fetch --depth=1 origin "${{ github.event.pull_request.base.sha }}"
           git show "${{ github.event.pull_request.base.sha }}:blacklist.json" > base.json
+          git show "${{ github.event.pull_request.base.sha }}:whitelist.json" > base-whitelist.json \
+            || echo '{"version":1,"servers":[]}' > base-whitelist.json
+
+      - name: Geänderte Dateien
+        id: changed
+        run: |
+          git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD > changed.txt
+          cat changed.txt
+          if grep -qx "whitelist.json" changed.txt; then echo "whitelist=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Prüfen
         id: check
-        run: node .github/validate.mjs blacklist.json base.json
+        run: node .github/validate.mjs blacklist.json base.json whitelist.json
 
       - name: Ergänzungen automatisch übernehmen
         id: merge
-        if: steps.check.outputs.additions_only == 'true'
+        if: steps.check.outputs.additions_only == 'true' && steps.changed.outputs.whitelist != 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -44,13 +54,22 @@ jobs:
             --squash --delete-branch=false
 
       - name: Hinweis, falls der Merge nicht erlaubt war
-        if: steps.check.outputs.additions_only == 'true' && steps.merge.outcome == 'failure'
+        if: steps.check.outputs.additions_only == 'true' && steps.changed.outputs.whitelist != 'true' && steps.merge.outcome == 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh pr comment "${{ github.event.pull_request.number }}" \
             --repo "${{ github.repository }}" \
             --body "Sieht gut aus und ist nur eine Ergänzung. Der Bot darf diesen Pull Request nicht selbst mergen, bitte einmal bestätigen."
+
+      - name: Whitelist bleibt beim Owner
+        if: steps.changed.outputs.whitelist == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
+            --body "Die Whitelist darf nur der Owner ändern, deshalb bleibt dieser Pull Request zur Bestätigung offen."
 
       - name: Kommentar für den Owner
         if: steps.check.outputs.additions_only != 'true'

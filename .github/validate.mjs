@@ -1,6 +1,7 @@
-/* Validates blacklist.json and decides whether a pull request only adds entries. */
+/* Validates blacklist.json / whitelist.json and decides whether a pull request only adds entries. */
 
 import { readFileSync, appendFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 const ADDRESS = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$/;
 const MAX_ENTRIES = 5000;
@@ -32,6 +33,17 @@ function load(path) {
   }
 }
 
+/* The list stores domains, so "play.example.net:25566" and "play.example.net" are the same server. */
+function hostOf(address) {
+  const [host] = address.split(":");
+  return host.replace(/\.$/, "");
+}
+
+/* An entry covers its own domain and every subdomain of it. */
+function covered(host, domain) {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
 function normalize(list, path) {
   if (!list || typeof list !== "object" || Array.isArray(list)) fail(`${path}: Wurzel muss ein Objekt sein.`);
   if (list.version !== 1) fail(`${path}: "version" muss 1 sein.`);
@@ -49,7 +61,6 @@ function normalize(list, path) {
     if (typeof address !== "string") fail(`${where}.address muss ein String sein.`);
     if (address !== address.toLowerCase()) fail(`${where}.address muss klein geschrieben sein: "${address}".`);
     if (!ADDRESS.test(address)) fail(`${where}.address ist keine gültige Adresse: "${address}".`);
-    if (/\.$/.test(address)) fail(`${where}.address: Punkt am Ende weglassen.`);
 
     const host = hostOf(address);
     if (host !== address) console.log(`  · Port wird ignoriert, die Liste gilt für die ganze Domain: "${address}" → "${host}"`);
@@ -72,24 +83,41 @@ function normalize(list, path) {
     }
   }
 
-  return list.servers.map((s) => JSON.stringify({ address: hostOf(s.address), note: s.note ?? null }));
+  return { hosts: [...seen.keys()], entries: list.servers.map((s) => JSON.stringify({ address: hostOf(s.address), note: s.note ?? null })) };
 }
 
-function hostOf(address) {
-  const [host] = address.split(":");
-  return host.replace(/\.$/, "");
+function checkConflicts(black, white, blackPath, whitePath) {
+  for (const host of black) {
+    for (const domain of white) {
+      if (covered(host, domain))
+        fail(`"${host}" steht in ${blackPath}, wird aber von "${domain}" aus ${whitePath} abgedeckt – ein Server kann nicht auf beiden Listen stehen.`);
+      if (covered(domain, host))
+        fail(`"${domain}" steht in ${whitePath}, deckt aber "${host}" aus ${blackPath} mit ab – ein Server kann nicht auf beiden Listen stehen.`);
+    }
+  }
 }
 
-const headPath = process.argv[2] ?? "blacklist.json";
+const blackPath = process.argv[2] ?? "blacklist.json";
 const basePath = process.argv[3];
+const whitePath = process.argv[4] ?? join(dirname(blackPath), "whitelist.json");
 
-const head = normalize(load(headPath), headPath);
-if (head.length === 0) fail(`${headPath}: die Liste darf nicht leer sein.`);
+const black = normalize(load(blackPath), blackPath);
+if (black.entries.length === 0) fail(`${blackPath}: die Liste darf nicht leer sein.`);
+
+let white = { hosts: [], entries: [] };
+try {
+  readFileSync(whitePath, "utf8");
+  white = normalize(load(whitePath), whitePath);
+} catch {
+  console.log(`  · keine ${whitePath}, wird als leer behandelt.`);
+}
+
+checkConflicts(black.hosts, white.hosts, blackPath, whitePath);
 
 if (basePath) {
   const base = normalize(load(basePath), basePath);
-  const headSet = new Set(head);
-  const removed = base.filter((entry) => !headSet.has(entry));
+  const headSet = new Set(black.entries);
+  const removed = base.entries.filter((entry) => !headSet.has(entry));
 
   if (removed.length) {
     out("additions_only", "false");
@@ -99,8 +127,8 @@ if (basePath) {
   } else {
     out("additions_only", "true");
     out("removed", 0);
-    console.log(`\n→ nur Ergänzungen (${head.length - base.length} neu) – kann automatisch übernommen werden.`);
+    console.log(`\n→ nur Ergänzungen (${black.entries.length - base.entries.length} neu) – kann automatisch übernommen werden.`);
   }
 }
 
-console.log(`\n✓ ${head.length} Einträge geprüft.`);
+console.log(`\n✓ ${black.entries.length} Einträge geprüft${white.entries.length ? `, ${white.entries.length} auf der Whitelist` : ""}.`);

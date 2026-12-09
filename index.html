@@ -64,21 +64,27 @@
     white-space: nowrap;
   }
   .btn:hover { filter: brightness(1.08); }
+  .btn[disabled] { opacity: .55; cursor: default; filter: none; }
+  .btn.ghost { background: none; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
   .list { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .row {
-    display: grid; grid-template-columns: 1fr auto; gap: 6px 14px;
+    display: grid; grid-template-columns: 1fr auto auto; gap: 6px 10px;
     padding: 13px 15px; border-bottom: 1px solid var(--line); align-items: center;
   }
   .row:last-child { border-bottom: 0; }
   .row:hover { background: var(--panel-2); }
   .addr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; word-break: break-all; }
   .addr .dot { color: #4ade80; margin-right: 7px; font-size: 11px; }
+  .addr .dot.blue { color: #60a5fa; }
   .meta { grid-column: 1 / 2; color: var(--muted); font-size: 12.5px; }
-  .copy {
-    grid-row: 1 / 3; grid-column: 2 / 3; background: none; border: 1px solid var(--line);
+  .copy, .del {
+    grid-row: 1 / 3; background: none; border: 1px solid var(--line);
     color: var(--muted); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px; cursor: pointer;
   }
   .copy:hover { color: var(--fg); border-color: #3a3a4d; }
+  .del { display: none; border-color: #4b2b33; color: #fca5a5; }
+  .del:hover { border-color: #7a3b46; }
+  body.owner .del { display: block; }
   .empty { padding: 28px 15px; text-align: center; color: var(--muted); font-size: 14px; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 26px; }
   .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 15px; }
@@ -95,25 +101,36 @@
     margin-top: 14px; font-size: 12.5px; color: var(--muted);
     border-left: 2px solid var(--warn); padding-left: 12px;
   }
-  .check {
+  .check, .add {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 14px 15px; margin-top: 12px;
   }
-  .check .hint { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 9px; }
-  .check .line { display: flex; gap: 10px; flex-wrap: wrap; }
-  .check input {
+  .check .hint, .add .hint { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 9px; }
+  .check .line, .add .line, .owner .line { display: flex; gap: 10px; flex-wrap: wrap; }
+  .check input, .add input, .owner input {
     flex: 1 1 240px; background: var(--panel-2); border: 1px solid var(--line);
     border-radius: 9px; color: var(--fg); font: inherit; padding: 10px 12px; outline: 0;
   }
-  .check input:focus { border-color: #4a3a80; box-shadow: 0 0 0 3px #2a1f4540; }
-  .check .btn { padding: 10px 14px; }
+  .check input:focus, .add input:focus, .owner input:focus { border-color: #4a3a80; box-shadow: 0 0 0 3px #2a1f4540; }
+  .check .btn, .add .btn, .owner .btn { padding: 10px 14px; }
   .result { margin-top: 11px; font-size: 13px; color: var(--muted); min-height: 19px; }
   .result.listed { color: #fca5a5; }
   .result.clear { color: #86efac; }
+  .result.bad { color: #fca5a5; }
   .clock {
     margin: 10px 0 0; color: var(--muted); font-size: 12.5px;
     font-variant-numeric: tabular-nums;
   }
+  .wl-head {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    margin: 26px 0 8px; font-size: 13px;
+  }
+  .wl-head b { font-size: 14px; }
+  .wl-head span { color: var(--muted); font-size: 12.5px; }
+  .owner { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .owner summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+  .owner summary:hover { color: var(--accent); }
+  .owner .line { margin-top: 10px; }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
     background: #1d1d27; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px;
@@ -122,6 +139,8 @@
     .wrap { padding: 32px 14px 48px; }
     .stats, .steps { grid-template-columns: 1fr; }
     .stat b { font-size: 18px; }
+    .row { grid-template-columns: 1fr auto; }
+    .copy { grid-column: 2 / 3; }
   }
 </style>
 </head>
@@ -152,12 +171,42 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Server suchen …" autocomplete="off" spellcheck="false">
     </label>
-    <a class="btn" id="add" href="#" target="_blank" rel="noopener">Server hinzufügen</a>
   </div>
 
-  <div class="list" id="list">
+  <div class="add">
+    <span class="hint">Server hinzufügen – nur die Domain, kein Port. Höchstens 10 pro Tag und IP.</span>
+    <div class="line">
+      <input id="addAddr" type="text" placeholder="z. B. donutsmp.net" autocomplete="off" spellcheck="false">
+      <button class="btn" id="addBtn" type="button">Hinzufügen</button>
+    </div>
+    <div class="result" id="addResult">Trag die Domain ein, danach sind dort für alle die Cheats aus.</div>
+  </div>
+
+  <div class="list" id="list" style="margin-top:12px">
     <div class="empty">Lade Liste …</div>
   </div>
+
+  <div class="wl-head">
+    <b>Whitelist</b>
+    <span id="wlCount">wird geladen …</span>
+  </div>
+  <div class="list" id="white">
+    <div class="empty">Lade Whitelist …</div>
+  </div>
+  <p class="note">
+    Was auf der Whitelist steht, bleibt immer spielbar und kann deshalb nicht gleichzeitig auf der Blacklist stehen.
+    Einträge dort macht nur der Owner.
+  </p>
+
+  <details class="owner" id="ownerBox">
+    <summary>Owner-Bereich</summary>
+    <div class="line">
+      <input id="ownerKey" type="password" placeholder="Owner-Schlüssel" autocomplete="off">
+      <button class="btn ghost" id="ownerSave" type="button">Speichern</button>
+      <button class="btn ghost" id="ownerForget" type="button">Vergessen</button>
+    </div>
+    <div class="result" id="ownerResult">Mit dem Schlüssel kannst du Whitelist-Einträge hinzufügen und entfernen.</div>
+  </details>
 
   <div class="check">
     <span class="hint">Adresse prüfen – nur die Domain, Port und Protokoll sind egal.</span>
@@ -172,27 +221,28 @@
     <div class="step">
       <span class="n">1</span>
       <b>Client fragt an</b>
-      <p>Beim Start und stündlich: <code>blacklist.json</code> wird geladen und lokal zwischengespeichert.</p>
+      <p>Beim Start und stündlich: <code>blacklist.json</code> und <code>whitelist.json</code> werden geladen und lokal zwischengespeichert.</p>
     </div>
     <div class="step">
       <span class="n">2</span>
       <b>Server wird geprüft</b>
-      <p>Die Domain, mit der du verbindest, wird gegen die Liste abgeglichen – der Port zählt nicht, Subdomains sind mit drin.</p>
+      <p>Die Domain, mit der du verbindest, wird gegen beide Listen abgeglichen – der Port zählt nicht, Subdomains sind mit drin.</p>
     </div>
     <div class="step">
       <span class="n">3</span>
       <b>Cheats aus</b>
-      <p>Treffer: alle Cheat-Module werden abgeschaltet und versteckt. Kein Chat-Hinweis, keine Freischaltung.</p>
+      <p>Treffer auf der Blacklist: alle Cheat-Module werden abgeschaltet und versteckt. Kein Chat-Hinweis, keine Freischaltung.</p>
     </div>
   </div>
 
   <p class="note">
-    Jeder kann Server hinzufügen – ein Pull Request, der nur ergänzt, wird automatisch übernommen.
-    Löschen kann nur der Owner, deshalb bleiben Löschvorschläge offen, bis er sie bestätigt.
+    Jeder kann über das Formular oben Server hinzufügen (10 pro Tag und IP) – ohne GitHub-Konto.
+    Löschen und die Whitelist bleiben beim Owner. Pull Requests auf GitHub gehen weiterhin.
   </p>
 
   <footer>
     <a id="raw" href="blacklist.json" target="_blank" rel="noopener">blacklist.json</a>
+    <a id="white-raw" href="whitelist.json" target="_blank" rel="noopener">whitelist.json</a>
     <a id="repo" href="#" target="_blank" rel="noopener">Repository</a>
     <a id="issues" href="#" target="_blank" rel="noopener">Problem melden</a>
   </footer>
@@ -202,46 +252,21 @@
 <script>
 (() => {
   const REPO = "jeremia676/server-blacklist";
-  document.getElementById("add").href = `https://github.com/${REPO}/edit/main/blacklist.json`;
+  // Backend für das Formular; leer = es wird auf den GitHub-Editor zurückgefallen.
+  const API = "";
+  const LIMIT = 10;
+  const OWNER_KEY = "server-blacklist-owner";
+
   document.getElementById("repo").href = `https://github.com/${REPO}`;
   document.getElementById("issues").href = `https://github.com/${REPO}/issues/new`;
 
   const list = document.getElementById("list");
+  const whiteList = document.getElementById("white");
   const q = document.getElementById("q");
   let servers = [];
+  let whitelist = [];
 
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  function render() {
-    const term = q.value.trim().toLowerCase();
-    const rows = servers
-      .filter(s => !term || s.address.toLowerCase().includes(term) || (s.note || "").toLowerCase().includes(term))
-      .sort((a, b) => a.address.localeCompare(b.address));
-
-    if (!rows.length) {
-      list.innerHTML = `<div class="empty">${servers.length ? "Kein Treffer." : "Noch keine Server gelistet."}</div>`;
-      return;
-    }
-
-    list.innerHTML = rows.map(s => `
-      <div class="row">
-        <div class="addr"><span class="dot">●</span>${esc(s.address)}</div>
-        <button class="copy" data-addr="${esc(s.address)}">kopieren</button>
-        <div class="meta">${esc(s.note || "keine Notiz")}${s.added ? ` · seit ${esc(s.added)}` : ""}</div>
-      </div>`).join("");
-  }
-
-  list.addEventListener("click", (e) => {
-    const btn = e.target.closest(".copy");
-    if (!btn) return;
-    navigator.clipboard.writeText(btn.dataset.addr).then(() => {
-      const t = btn.textContent;
-      btn.textContent = "kopiert";
-      setTimeout(() => { btn.textContent = t; }, 1200);
-    });
-  });
-
-  q.addEventListener("input", render);
 
   // Same normalisation as the client, so the result matches what the mod will do.
   // The list stores domains, a port is dropped on both sides.
@@ -265,6 +290,197 @@
     return e !== "" && (host === e || host.endsWith("." + e));
   }
 
+  function rowsHtml(items, kind) {
+    if (!items.length) return `<div class="empty">${kind === "white" ? "Noch nichts whitelistet." : "Noch keine Server gelistet."}</div>`;
+    return items.map(s => `
+      <div class="row">
+        <div class="addr"><span class="dot${kind === "white" ? " blue" : ""}">●</span>${esc(s.address)}</div>
+        <button class="copy" data-addr="${esc(s.address)}">kopieren</button>
+        <button class="del" data-addr="${esc(s.address)}" data-list="${kind}">entfernen</button>
+        <div class="meta">${esc(s.note || "keine Notiz")}${s.added ? ` · seit ${esc(s.added)}` : ""}</div>
+      </div>`).join("");
+  }
+
+  function render() {
+    const term = q.value.trim().toLowerCase();
+    const rows = servers
+      .filter(s => !term || s.address.toLowerCase().includes(term) || (s.note || "").toLowerCase().includes(term))
+      .sort((a, b) => a.address.localeCompare(b.address));
+
+    list.innerHTML = rows.length ? rowsHtml(rows, "black")
+      : `<div class="empty">${servers.length ? "Kein Treffer." : "Noch keine Server gelistet."}</div>`;
+
+    const sorted = [...whitelist].sort((a, b) => a.address.localeCompare(b.address));
+    whiteList.innerHTML = rowsHtml(sorted, "white");
+    document.getElementById("wlCount").textContent = whitelist.length
+      ? `${whitelist.length} Server geschützt`
+      : "leer – nur der Owner trägt hier ein";
+  }
+
+  async function remove(addr, kind) {
+    const token = localStorage.getItem(OWNER_KEY);
+    if (!token) return;
+
+    const res = await fetch(`${API}/remove`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Owner-Token": token },
+      body: JSON.stringify({ address: addr, list: kind === "white" ? "whitelist" : "blacklist" }),
+    }).catch(() => null);
+
+    const data = res ? await res.json().catch(() => null) : null;
+    if (data && data.ok) {
+      kind === "white"
+        ? (whitelist = whitelist.filter(s => normalize(s.address) !== normalize(addr)))
+        : (servers = servers.filter(s => normalize(s.address) !== normalize(addr)));
+      render();
+      updateCount();
+    } else {
+      alert(data && data.error === "owner" ? "Owner-Schlüssel stimmt nicht." : "Entfernen hat nicht geklappt.");
+    }
+  }
+
+  function onListClick(e) {
+    const del = e.target.closest(".del");
+    if (del) return void remove(del.dataset.addr, del.dataset.list);
+
+    const btn = e.target.closest(".copy");
+    if (!btn) return;
+    navigator.clipboard.writeText(btn.dataset.addr).then(() => {
+      const t = btn.textContent;
+      btn.textContent = "kopiert";
+      setTimeout(() => { btn.textContent = t; }, 1200);
+    });
+  }
+
+  list.addEventListener("click", onListClick);
+  whiteList.addEventListener("click", onListClick);
+  q.addEventListener("input", render);
+
+  function updateCount() {
+    document.getElementById("count").textContent = String(servers.length);
+  }
+
+  // Hinzufügen
+
+  const addAddr = document.getElementById("addAddr");
+  const addBtn = document.getElementById("addBtn");
+  const addResult = document.getElementById("addResult");
+
+  function say(el, text, cls = "") {
+    el.className = `result ${cls}`.trim();
+    el.textContent = text;
+  }
+
+  function quota(remaining) {
+    if (typeof remaining !== "number") return "";
+    return ` Noch ${remaining} von ${LIMIT} heute für deine IP.`;
+  }
+
+  async function addServer() {
+    const host = normalize(addAddr.value);
+    if (!host) return say(addResult, "Trag eine Domain ein, z. B. donutsmp.net.", "bad");
+
+    if (servers.some(s => covers(s.address, host))) return say(addResult, `${host} steht schon auf der Blacklist.`, "listed");
+    if (whitelist.some(s => covers(s.address, host))) return say(addResult, `${host} ist auf der Whitelist – dort bleiben Cheats an.`, "bad");
+
+    if (!API) {
+      say(addResult, "Direktes Eintragen ist noch nicht verbunden – öffne den GitHub-Editor …", "bad");
+      window.open(`https://github.com/${REPO}/edit/main/blacklist.json`, "_blank", "noopener");
+      return;
+    }
+
+    addBtn.disabled = true;
+    say(addResult, "Wird eingetragen …");
+
+    try {
+      const res = await fetch(`${API}/add`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: host }),
+      });
+      const data = await res.json();
+
+      if (data.ok && data.already) {
+        say(addResult, `${host} steht schon auf der Liste.${quota(data.remaining)}`, "listed");
+      } else if (data.ok) {
+        say(addResult, `✓ ${host} ist eingetragen.${quota(data.remaining)}`, "clear");
+        servers.push({ address: host, added: new Date().toISOString().slice(0, 10), note: "über die Website" });
+        addAddr.value = "";
+        render();
+        updateCount();
+      } else if (data.error === "limit") {
+        say(addResult, `Tageslimit erreicht: ${LIMIT} Server pro IP und Tag. Morgen wieder.`, "bad");
+      } else if (data.error === "whitelist") {
+        say(addResult, `${host} ist auf der Whitelist – dort bleiben Cheats an.`, "bad");
+      } else if (data.error === "format") {
+        say(addResult, `"${host}" sieht nicht wie eine Domain aus.`, "bad");
+      } else {
+        say(addResult, `Hat nicht geklappt (${data.error || res.status}).`, "bad");
+      }
+    } catch (e) {
+      say(addResult, "Server nicht erreichbar – versuch es nochmal oder nimm den GitHub-Editor.", "bad");
+    } finally {
+      addBtn.disabled = false;
+    }
+  }
+
+  addBtn.addEventListener("click", addServer);
+  addAddr.addEventListener("keydown", (e) => { if (e.key === "Enter") addServer(); });
+
+  // Owner
+
+  const ownerKey = document.getElementById("ownerKey");
+  const ownerResult = document.getElementById("ownerResult");
+
+  function applyOwner() {
+    const token = localStorage.getItem(OWNER_KEY);
+    document.body.classList.toggle("owner", Boolean(token));
+    ownerKey.value = token ? "••••••••" : "";
+    if (token) say(ownerResult, "Owner-Modus aktiv – Whitelist-Einträge lassen sich jetzt hier verwalten.", "clear");
+  }
+
+  document.getElementById("ownerSave").addEventListener("click", () => {
+    const value = ownerKey.value.trim();
+    if (!value || value.startsWith("•")) return say(ownerResult, "Schlüssel eingeben.", "bad");
+    localStorage.setItem(OWNER_KEY, value);
+    applyOwner();
+    refreshQuota();
+  });
+
+  document.getElementById("ownerForget").addEventListener("click", () => {
+    localStorage.removeItem(OWNER_KEY);
+    document.body.classList.remove("owner");
+    ownerKey.value = "";
+    say(ownerResult, "Schlüssel vergessen.");
+  });
+
+  // Whitelist über das Owner-Feld: das Eingabefeld der Blacklist wird im Owner-Modus zur Whitelist.
+  addAddr.addEventListener("keydown", async (e) => {
+    if (e.key !== "Enter" || !e.ctrlKey) return;
+    e.preventDefault();
+    const token = localStorage.getItem(OWNER_KEY);
+    const host = normalize(addAddr.value);
+    if (!token || !host || !API) return;
+
+    const res = await fetch(`${API}/whitelist`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Owner-Token": token },
+      body: JSON.stringify({ address: host }),
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => null) : null;
+
+    if (data && data.ok) {
+      whitelist.push({ address: data.address || host, added: new Date().toISOString().slice(0, 10), note: "Owner" });
+      addAddr.value = "";
+      render();
+      say(addResult, `✓ ${host} steht jetzt auf der Whitelist.`, "clear");
+    } else {
+      say(addResult, data && data.error === "owner" ? "Owner-Schlüssel stimmt nicht." : "Whitelist-Eintrag hat nicht geklappt.", "bad");
+    }
+  });
+
+  // Adress-Prüfer
+
   const checkAddr = document.getElementById("checkAddr");
   const result = document.getElementById("result");
 
@@ -278,21 +494,28 @@
       return;
     }
 
-    const listed = servers.some(s => covers(s.address, address));
-    if (listed) {
+    if (whitelist.some(s => covers(s.address, address))) {
+      result.className = "result clear";
+      result.textContent = `✓ ${address} steht auf der Whitelist – dort bleiben die Cheats an.`;
+      return;
+    }
+
+    if (servers.some(s => covers(s.address, address))) {
       result.className = "result listed";
       result.textContent = `🚫 ${address} ist gelistet – dort bleiben Cheats aus.`;
-    } else {
-      result.className = "result clear";
-      result.textContent = `✓ ${address} ist nicht gelistet.`;
-      if (raw !== address) result.textContent += ` Geprüft als: ${address}`;
+      return;
     }
+
+    result.className = "result clear";
+    result.textContent = `✓ ${address} ist nicht gelistet.`;
+    if (raw !== address) result.textContent += ` Geprüft als: ${address}`;
   }
 
   document.getElementById("checkBtn").addEventListener("click", check);
   checkAddr.addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
 
-  // Small live time query: local time, UTC and how old the list is.
+  // Uhr
+
   const clock = document.getElementById("clock");
   const two = (n) => String(n).padStart(2, "0");
   const fmt = (d) => `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
@@ -315,14 +538,35 @@
     return `· vor ${days} Tagen`;
   }
 
-  fetch("blacklist.json", { cache: "no-store" })
-    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then(data => {
-      servers = (data.servers || []).filter(s => s && typeof s.address === "string");
-      document.getElementById("count").textContent = String(servers.length);
-      document.getElementById("updated").textContent = data.updated || "–";
-      document.getElementById("age").textContent = age(data.updated);
+  async function refreshQuota() {
+    if (!API) return;
+    try {
+      const res = await fetch(`${API}/`, { cache: "no-store" });
+      const data = await res.json();
+      if (typeof data.remaining !== "number") return;
+      if (data.remaining <= 0) say(addResult, `Tageslimit erreicht (${LIMIT} pro IP). Morgen wieder.`, "bad");
+      else say(addResult, `Noch ${data.remaining} von ${LIMIT} Einträgen heute für deine IP.`);
+    } catch { /* still ok, das Formular meldet Fehler selbst */ }
+  }
+
+  // Laden
+
+  function load(file) {
+    return fetch(`${file}?_=${Date.now()}`, { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+  }
+
+  Promise.all([load("blacklist.json"), load("whitelist.json").catch(() => ({ servers: [] }))])
+    .then(([black, white]) => {
+      servers = (black.servers || []).filter(s => s && typeof s.address === "string");
+      whitelist = (white.servers || []).filter(s => s && typeof s.address === "string");
+
+      document.getElementById("updated").textContent = black.updated || "–";
+      document.getElementById("age").textContent = age(black.updated);
+      updateCount();
       render();
+      applyOwner();
+      refreshQuota();
     })
     .catch(err => {
       list.innerHTML = `<div class="empty">Liste konnte nicht geladen werden (${esc(err.message)}).</div>`;

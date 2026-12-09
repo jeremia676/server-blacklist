@@ -1,0 +1,13 @@
+name = "server-blacklist"
+main = "worker.js"
+compatibility_date = "2026-12-09"
+
+# Tageslimit pro IP (KV)
+[[kv_namespaces]]
+binding = "RATE"
+id = "BITTE_NACH_DEM_LOGIN_ANLEGEN"
+
+[vars]
+# Die Tokens stehen als Secrets im Worker:
+#   npx wrangler secret put GITHUB_TOKEN   (contents:write auf diesem Repo)
+#   npx wrangler secret put OWNER_TOKEN    (der Schlüssel, den nur der Owner kennt)
