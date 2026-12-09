@@ -11,6 +11,10 @@
       "address": "mcpvp.com",
       "added": "2026-12-09",
       "note": "MCPVP – PvP-Netzwerk, prüft den Client"
+    },
+    {
+      "address": "play.logintest.example.net",
+      "added": "2026-12-09"
     }
   ]
 }
