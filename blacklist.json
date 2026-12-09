@@ -1,16 +1,21 @@
 {
   "version": 1,
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "servers": [
     {
-      "address": "play.example.net",
-      "added": "2026-12-08",
-      "note": "Beispiel-Eintrag, kann entfernt werden"
+      "address": "play.donutsmp.net",
+      "added": "2026-12-09",
+      "note": "DonutSMP – prüft den Client beim Verbinden"
     },
     {
-      "address": "smp.example.org:25566",
-      "added": "2026-12-08",
-      "note": "Beispiel mit eigenem Port"
+      "address": "donutsmp.net",
+      "added": "2026-12-09",
+      "note": "DonutSMP, zweite Schreibweise"
+    },
+    {
+      "address": "mcpvp.com",
+      "added": "2026-12-09",
+      "note": "MCPVP – PvP-Netzwerk, prüft den Client"
     }
   ]
 }
